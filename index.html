@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Algorithmic Layer | Kimberly Blacutt</title>
+  <meta name="description" content="Mapping machine intelligence as a system in the landscape. How do navigation algorithms create feedback loops that reshape our physical surroundings?">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --blue: #1E41DB;
+      --blue-mid: #3A6BC5;
+      --blue-light: #A3B8D9;
+      --blue-pale: #D6E4F0;
+      --blue-wash: #EEF2F8;
+      --white: #FFFFFF;
+      --black: #0a0a0a;
+      --text: #2c3e50;
+
+      --font-serif: 'IBM Plex Serif', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--white);
+      color: var(--black);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ═══════════════════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════════════════ */
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+    }
+
+    h1 {
+      font-size: clamp(2.75rem, 7vw, 5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--blue);
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--black);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════ */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+    }
+
+    .container--narrow {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    nav.scrolled {
+      border-color: var(--blue-pale);
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.875rem;
+      letter-spacing: 0.02em;
+      color: var(--black);
+    }
+
+    .nav-link {
+      font-size: 0.8125rem;
+      color: var(--blue-mid);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--blue);
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION LABELS
+    ═══════════════════════════════════════════ */
+    .section-label {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--blue);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    .hero {
+      min-height: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 6rem;
+      padding-bottom: 3rem;
+      background: var(--white);
+    }
+
+    .hero .section-label {
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.0625rem, 2vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: var(--blue-light);
+    }
+
+    .hero-meta span {
+      white-space: nowrap;
+    }
+
+    .hero-meta .sep {
+      color: var(--blue-pale);
+    }
+
+    .scroll-indicator {
+      margin-top: auto;
+      padding-bottom: 2.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: scrollPulse 2.5s ease-in-out infinite;
+    }
+
+    .scroll-indicator .scroll-line {
+      width: 28px;
+      height: 1px;
+      background: var(--blue-pale);
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════════
+       PROSE SECTIONS
+    ═══════════════════════════════════════════ */
+    .prose-section {
+      padding: clamp(3rem, 7vw, 5rem) 0;
+    }
+
+    .prose-section--wash {
+      background: var(--blue-wash);
+    }
+
+    .prose-section .lead {
+      font-family: var(--font-serif);
+      font-size: clamp(1.0625rem, 2vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    .prose-section p {
+      font-family: var(--font-serif);
+      font-size: clamp(1.0625rem, 2vw, 1.25rem);
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .prose-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-section p em {
+      font-style: italic;
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCROLLYTELLING
+    ═══════════════════════════════════════════ */
+    .scrolly {
+      position: relative;
+      display: flex;
+      gap: 2rem;
+      padding: clamp(2rem, 6vw, 4rem) 0;
+    }
+
+    .scrolly__text {
+      flex: 0 0 32%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .scrolly__graphic {
+      flex: 1;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .scrolly__text {
+      padding-top: 40vh;
+      padding-bottom: 40vh;
+    }
+
+    .step {
+      min-height: auto;
+      display: flex;
+      align-items: center;
+      padding: 2rem 0;
+    }
+
+    .step__content {
+      background: var(--white);
+      border: 1px solid var(--blue-pale);
+      border-left: 3px solid var(--blue);
+      padding: 1.75rem 2rem;
+      border-radius: 0 6px 6px 0;
+      box-shadow: 0 4px 24px rgba(30, 65, 219, 0.06);
+    }
+
+    .step__title {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--blue);
+      margin-bottom: 0.75rem;
+    }
+
+    .step__content p {
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    /* Step inline illustrations */
+    .step__illustration {
+      margin-top: 1.25rem;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 260px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .step__illustration img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Graphic states - SVG switching */
+    .graphic-container {
+      width: 100%;
+      position: relative;
+    }
+
+    .graphic-state {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .graphic-state.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .graphic-state img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    /* ═══════════════════════════════════════════
+       QUESTION CARDS (inline)
+    ═══════════════════════════════════════════ */
+    .question-card {
+      max-width: 100%;
+      margin: 2.5rem 0;
+      padding: 2rem 2.5rem;
+      background: var(--blue);
+      border-radius: 8px;
+    }
+
+    .question-card__number {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.4);
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    .question-card__label {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 0.75rem;
+    }
+
+    .prose-section .question-card__text,
+    .question-card__text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.0625rem, 2vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--white);
+      max-width: none;
+      margin-bottom: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       STORY CARDS
+    ═══════════════════════════════════════════ */
+    .stories-section {
+      padding: clamp(3rem, 7vw, 5rem) 0;
+      background: var(--blue-wash);
+    }
+
+    .stories-section .section-label,
+    .stories-section h2 {
+      text-align: center;
+    }
+
+    .stories-section h2 {
+      margin-bottom: 3rem;
+    }
+
+    .stories-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    .story-card {
+      background: var(--white);
+      border: 1px solid var(--blue-pale);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(30, 65, 219, 0.06);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* images always on left, text on right */
+
+    .story-card__image {
+      background: var(--blue-wash);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+      overflow: hidden;
+    }
+
+    .story-card__image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-card__body {
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .story-card__source {
+      font-family: var(--font-sans);
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--blue);
+      margin-bottom: 0.75rem;
+    }
+
+    .story-card__headline {
+      font-family: var(--font-serif);
+      font-size: clamp(1.125rem, 2vw, 1.375rem);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--black);
+      margin-bottom: 0.75rem;
+    }
+
+    .story-card__deck {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--blue-mid);
+      margin-bottom: 1.25rem;
+    }
+
+    .story-card__description {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .story-card__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--blue);
+      border-bottom: 1px solid var(--blue-pale);
+      padding-bottom: 0.15rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .story-card__link:hover {
+      border-color: var(--blue);
+    }
+
+    .story-card__link svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .story-card__link:hover svg {
+      transform: translateX(2px);
+    }
+
+    /* ═══════════════════════════════════════════
+       GOOGLE MAPS DEEP DIVE
+    ═══════════════════════════════════════════ */
+    .dataset-section {
+      padding: clamp(3rem, 7vw, 5rem) 0;
+      background: var(--white);
+    }
+
+    /* ═══════════════════════════════════════════
+       WATCH SECTION
+    ═══════════════════════════════════════════ */
+    .watch-section {
+      padding: clamp(3rem, 7vw, 5rem) 0;
+      background: var(--white);
+    }
+
+    .watch-section .section-label,
+    .watch-section h2 {
+      text-align: center;
+    }
+
+    .watch-section h2 {
+      margin-bottom: 0.5rem;
+    }
+
+    .watch-section__sub {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      color: var(--blue-mid);
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .watch-hero {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto 2.5rem;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(30, 65, 219, 0.12);
+      display: block;
+    }
+
+    .watch-hero img {
+      width: 100%;
+      display: block;
+    }
+
+    .watch-hero__overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 65, 219, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+
+    .watch-hero:hover .watch-hero__overlay {
+      background: rgba(30, 65, 219, 0.1);
+    }
+
+    .play-button {
+      width: 72px;
+      height: 72px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 24px rgba(30, 65, 219, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .watch-hero:hover .play-button {
+      transform: scale(1.08);
+      box-shadow: 0 6px 32px rgba(30, 65, 219, 0.45);
+    }
+
+    .play-button svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--white);
+      margin-left: 3px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      padding: 3.5rem 0;
+      border-top: 1px solid var(--blue-pale);
+      background: var(--blue-wash);
+    }
+
+    .footer-content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .footer-name {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--black);
+      margin-bottom: 0.35rem;
+    }
+
+    .footer-desc {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: var(--text);
+      max-width: 28rem;
+      line-height: 1.5;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: var(--blue);
+      border-bottom: 1px solid var(--blue-pale);
+      padding-bottom: 0.1rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      border-color: var(--blue);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .scrolly {
+        flex-direction: column;
+      }
+
+      .scrolly__text {
+        flex: none;
+        width: 100%;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+
+      .step {
+        min-height: 55vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 1rem 0 2rem;
+      }
+
+      .step:last-child {
+        min-height: 40vh;
+      }
+
+      .scrolly__graphic {
+        position: sticky;
+        top: 0;
+        height: 45vh;
+        min-height: 0;
+        order: -1;
+        z-index: 2;
+        background: var(--white);
+      }
+
+      /* Match wash background when scrolly is inside a wash section */
+      .prose-section--wash .scrolly__graphic,
+      .stories-section .scrolly__graphic {
+        background: var(--blue-wash);
+      }
+
+      .graphic-container {
+        height: 100%;
+      }
+
+      .graphic-state {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        height: auto;
+      }
+
+      .graphic-state img {
+        max-height: 40vh;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+        object-fit: contain;
+      }
+
+      .step__content {
+        position: relative;
+        z-index: 1;
+        max-width: 100%;
+        margin: 0;
+      }
+
+      .step__illustration {
+        max-width: 180px;
+      }
+
+      .story-card {
+        grid-template-columns: 1fr;
+      }
+
+      .story-card__image {
+        min-height: 220px;
+        max-height: 300px;
+      }
+
+      .question-card {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-meta {
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .hero-meta .sep {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       NAVIGATION
+  ═══════════════════════════════════════════ -->
+  <nav id="nav">
+    <div class="container">
+      <a href="https://www.kimberlyjuneblacutt.com/" class="nav-brand">Kimberly Blacutt</a>
+      <a href="https://www.kimberlyjuneblacutt.com/" class="nav-link">Back to Portfolio</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       1. HERO
+  ═══════════════════════════════════════════ -->
+  <header class="hero" id="hero">
+    <div class="container--narrow">
+      <div class="section-label">Research Presentation</div>
+      <h1>The Algorithmic Layer</h1>
+      <p class="hero-subtitle">
+        Mapping machine intelligence as a system in the landscape. How do recommendation algorithms create feedback loops that reshape our physical surroundings?
+      </p>
+      <div class="hero-meta">
+        <span>Kimberly Blacutt</span>
+        <span class="sep">/</span>
+        <span>American Society for Cybernetics, DC Arts Center Gallery, 2024</span>
+        <span class="sep">/</span>
+        <span>45 minutes, Presentation + Discussion</span>
+      </div>
+      <a href="https://www.youtube.com/watch?v=ArShValZMHY" target="_blank" rel="noopener" class="watch-hero" style="margin-top: 2rem;">
+        <img src="assets/Illustration-4-Watch-the-Presentation.png" alt="Isometric illustration of the presentation at DC Arts Center Gallery">
+        <div class="watch-hero__overlay">
+          <div class="play-button">
+            <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"/></svg>
+          </div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       2. OPENING HOOK
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section">
+    <div class="container--narrow">
+      <p class="lead">
+        Every day, more than a billion people ask an algorithm where to go. What happens to the places it sends them? What happens to the places it doesn't?
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       3. PROSE: The Premise
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section prose-section--wash" id="premise">
+    <div class="container--narrow">
+      <div class="section-label">The Premise</div>
+      <p class="lead">In landscape architecture, we map ecological systems to understand how they interact: hydrology, topography, soils, vegetation, circulation patterns. Each layer reveals forces that shape the land.</p>
+      <p>What if we could map machine intelligence the same way? Navigation algorithms from platforms like Google Maps and Waze now direct billions of daily decisions. These recommendations create feedback loops between digital systems and physical space.</p>
+      <p>This research proposes a new layer for analysis: <em>the algorithmic layer.</em></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       3. SCROLLY: The Layer Cake Model
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section" id="layer-cake">
+    <div class="container">
+      <div class="section-label">The Layer Cake Model</div>
+      <div class="scrolly" id="scrolly-layers">
+        <div class="scrolly__text">
+          <div class="step" data-step="0">
+            <div class="step__content">
+              <div class="step__title">Systems within a landscape</div>
+              <p>As a landscape architect, I'm used to thinking about relationships between different ecological systems within a geographic setting. I've typically represented different types of social, biological, and physical systems as layers.</p>
+            </div>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step__content">
+              <div class="step__title">Layer details</div>
+              <p>Each layer contains specific data, examples of which are circulation networks, vegetation patterns, or hydrology.</p>
+            </div>
+          </div>
+          <div class="step" data-step="2">
+            <div class="step__content">
+              <div class="step__title">Systems overlay</div>
+              <p>Examining and overlaying these different layers helps us find points of synergy and contention — which we can then use to make better informed design decisions.</p>
+            </div>
+          </div>
+          <div class="step" data-step="3">
+            <div class="step__content">
+              <div class="step__title">Site analysis outcome</div>
+              <p>For example, in choosing the best location for a new development we overlay layers that reveal transportation routes, ecologically valuable areas, and watershed drainage patterns.</p>
+            </div>
+          </div>
+        </div>
+        <div class="scrolly__graphic" id="graphic-layers">
+          <div class="graphic-container">
+            <div class="graphic-state active" data-graphic="0">
+              <img src="assets/2.svg" alt="Systems within a landscape — social, biological, physical layers">
+            </div>
+            <div class="graphic-state" data-graphic="1">
+              <img src="assets/4.svg" alt="Layer details — circulation, ecology, hydrology">
+            </div>
+            <div class="graphic-state" data-graphic="2">
+              <img src="assets/5.svg" alt="Systems overlay — layers combined">
+            </div>
+            <div class="graphic-state" data-graphic="3">
+              <img src="assets/6.svg" alt="Site analysis outcome — systems informed decision">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       4. PROSE: Transition to Missing Layer
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section prose-section--wash">
+    <div class="container--narrow">
+      <p class="lead">Recently, I've been thinking that there is a hugely impactful layer missing in the traditional layer cake model — one that I think we should consider in these types of site analysis exercises.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       5. SCROLLY: The Missing Layer → Algorithmic Layer Revealed
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section" id="missing-layer">
+    <div class="container">
+      <div class="scrolly" id="scrolly-missing">
+        <div class="scrolly__text">
+          <div class="step" data-step="0">
+            <div class="step__content">
+              <div class="step__title">A Missing Layer?</div>
+              <p>What might we call this layer that actively shapes how we experience and act upon the landscape?</p>
+            </div>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step__content">
+              <div class="step__title">The Algorithmic Layer</div>
+              <p>This is a live information feedback layer that produces recommendations for people's actions. I call it <em>the algorithmic layer.</em></p>
+            </div>
+          </div>
+        </div>
+        <div class="scrolly__graphic" id="graphic-missing">
+          <div class="graphic-container">
+            <div class="graphic-state active" data-graphic="0">
+              <img src="assets/7.svg" alt="A missing layer? — question mark layer above the stack">
+            </div>
+            <div class="graphic-state" data-graphic="1">
+              <img src="assets/8.svg" alt="The algorithmic layer revealed">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       6. PROSE: Transition to Examples
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section prose-section--wash">
+    <div class="container--narrow">
+      <p class="lead">So, let's examine this algorithmic layer. What kind of algorithms am I talking about?</p>
+      <p>I'm talking about any digital platform that uses an algorithm to recommend something to you — because those recommendations lead to actions.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       7. SCROLLY: Congruent Algorithm Examples
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section" id="examples">
+    <div class="container">
+      <div class="section-label">The Pattern</div>
+      <div class="scrolly" id="scrolly-examples">
+        <div class="scrolly__text">
+          <div class="step" data-step="0">
+            <div class="step__content">
+              <div class="step__title">Algorithm &rarr; Recommendation &rarr; Action</div>
+              <p>The algorithmic layer follows a consistent pattern: algorithms process data, produce recommendations, and those recommendations drive human actions and decisions.</p>
+            </div>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step__content">
+              <div class="step__title">Yelp + TripAdvisor</div>
+              <p>Review platforms optimize for ranking. Their algorithm recommends restaurants — and we eat there. The algorithm shapes where we go and what we experience.</p>
+              <div class="step__illustration">
+                <img src="assets/yelp-tripadvisor.svg" alt="Yelp and TripAdvisor algorithm diagram">
+              </div>
+            </div>
+          </div>
+          <div class="step" data-step="2">
+            <div class="step__content">
+              <div class="step__title">Instagram + TikTok</div>
+              <p>Social media platforms optimize for engagement. Their algorithm recommends content — and we view, share, and engage with it. The same pattern, different domain.</p>
+              <div class="step__illustration">
+                <img src="assets/instagram-tiktok.svg" alt="Instagram and TikTok algorithm diagram">
+              </div>
+            </div>
+          </div>
+          <div class="step" data-step="3">
+            <div class="step__content">
+              <div class="step__title">Google Maps + Waze</div>
+              <p>Navigation platforms default to optimizing for lowest travel time. Their algorithm recommends routes — and we travel on them. The same three-step pattern — and I argue that this recommendation has direct, physical consequences on the landscape.</p>
+              <div class="step__illustration">
+                <img src="assets/googlemaps-waze.svg" alt="Google Maps and Waze algorithm diagram">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scrolly__graphic" id="graphic-examples">
+          <div class="graphic-container">
+            <div class="graphic-state active" data-graphic="0">
+              <img src="assets/9.svg" alt="Algorithm → Recommendation → Action flow diagram">
+            </div>
+            <div class="graphic-state" data-graphic="1">
+              <img src="assets/Illustration-5-Eat-at-Restaurant.png" alt="Person eating at a restaurant recommended by an algorithm">
+            </div>
+            <div class="graphic-state" data-graphic="2">
+              <img src="assets/Illustration-6-Cat-Videos.png" alt="Person watching cat videos recommended by a social media algorithm">
+            </div>
+            <div class="graphic-state" data-graphic="3">
+              <img src="assets/Illustration-7-Fastest-Route.png" alt="Person following a navigation algorithm's fastest route">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="container--narrow" id="q1">
+        <div class="question-card" id="q1">
+          <div class="question-card__label">Reflection Question 1</div>
+          <p class="question-card__text">What are the consequences of algorithmic optimization? Are the values being optimized reflective of societal values?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       10. GOOGLE MAPS DATASET DEEP DIVE
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section prose-section--wash">
+    <div class="container--narrow">
+      <p>Let's take a closer look at Google Maps as a case study, because its recommendations have direct, physical consequences on the landscape. More than a billion people use Google Maps every month.</p>
+    </div>
+  </section>
+
+  <section class="dataset-section" id="dataset">
+    <div class="container">
+      <div class="section-label">The Dataset</div>
+      <div class="scrolly" id="scrolly-dataset">
+        <div class="scrolly__text">
+          <div class="step" data-step="0">
+            <div class="step__content">
+              <div class="step__title">What feeds the algorithm?</div>
+              <p>Google Maps relies on a massive, complex dataset. It aggregates over 1,000 authoritative sources, satellite and street-level imagery, and data from more than one billion monthly users.</p>
+            </div>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step__content">
+              <div class="step__title">The feedback loop</div>
+              <p>Interactive maps create an instantaneous feedback loop between the user and the data. The reading of the map modifies the map. Interacting with the data itself gets quantified and becomes data.</p>
+            </div>
+          </div>
+        </div>
+        <div class="scrolly__graphic" id="graphic-dataset">
+          <div class="graphic-container">
+            <div class="graphic-state active" data-graphic="0">
+              <img src="assets/Illustration-8-Data-Sources.png" alt="The massive dataset that feeds the Google Maps algorithm">
+            </div>
+            <div class="graphic-state" data-graphic="1">
+              <img src="assets/Illustration-9-Feedback-Loop.png" alt="The feedback loop between user behavior and algorithmic data">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       12. PROSE: Transition to Stories
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section">
+    <div class="container--narrow">
+      <div class="question-card" id="q2">
+        <div class="question-card__label">Reflection Question 2</div>
+        <p class="question-card__text">Is there important information that is missing from or misrepresented within algorithmic datasets? What language can we use to name, reveal, or correct the data?</p>
+      </div>
+      <p class="lead">How might algorithms be provoking changes in the physical landscape? I think that algorithmic recommendations <em>do</em> shape our everyday actions and those actions have the potential to change the landscape.</p>
+      <p>To give us all more concrete images to ponder, here are a few real-world stories.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       13. REAL WORLD EVIDENCE — Story Cards
+  ═══════════════════════════════════════════ -->
+  <section class="stories-section" id="stories">
+    <div class="container">
+      <div class="section-label">Real-World Evidence</div>
+      <h2>When Algorithms Reshape the Landscape</h2>
+
+      <div class="stories-grid">
+
+        <!-- Story I: The Missing Bridge -->
+        <article class="story-card">
+          <div class="story-card__image">
+            <img src="assets/Illustration-1-The-Missing-Bridge.png" alt="Isometric illustration of a car approaching a collapsed bridge while GPS says 'You are on the fastest route'">
+          </div>
+          <div class="story-card__body">
+            <div class="story-card__source">The Guardian</div>
+            <h3 class="story-card__headline">Family sues Google after Maps allegedly directed father off collapsed US bridge</h3>
+            <p class="story-card__deck">Tech company faces negligence lawsuit after Philip Paxson died from driving off a North Carolina bridge destroyed years ago</p>
+            <p class="story-card__description">In 2022, a man died after following Google Maps directions onto a bridge that had collapsed nine years earlier. The platform's data had not been updated. This raises questions about standards of care: when we trust an algorithm, who is responsible for its accuracy?</p>
+            <a href="https://www.theguardian.com/technology/2023/sep/20/google-maps-collapsed-bridge-negligence-lawsuit" target="_blank" rel="noopener" class="story-card__link">
+              Read full article
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Story II: The Virtual Traffic Jam -->
+        <article class="story-card">
+          <div class="story-card__image">
+            <img src="assets/Illustration-2-The-Virtual-Traffic-Jam.png" alt="Isometric illustration of artist pulling wagon of smartphones across a bridge, creating virtual traffic jam">
+          </div>
+          <div class="story-card__body">
+            <div class="story-card__source">Hyperallergic</div>
+            <h3 class="story-card__headline">Berlin Artist Walks the Streets With 99 Smartphones, Prompting Google Maps Traffic Jams</h3>
+            <p class="story-card__deck">Simon Weckert's conceptual Google Maps Hacks leads us to question the power of maps as a daily tool and control mechanism.</p>
+            <p class="story-card__description">Artist Simon Weckert pulled a wagon containing 99 smartphones across a bridge over the Spree river in Berlin, creating a virtual traffic jam in Google Maps. The platform interpreted the clustered signals as congestion, rerouting real drivers to other bridges. Art as algorithmic intervention.</p>
+            <a href="https://hyperallergic.com/google-maps-hacks/" target="_blank" rel="noopener" class="story-card__link">
+              Read full article
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Story III: The Neighborhood Shortcuts -->
+        <article class="story-card">
+          <div class="story-card__image">
+            <img src="assets/Illustration-3-The-Neighborhood-Shortcuts.png" alt="Isometric illustration of residential street overwhelmed with cars while residents watch, with 'Not a Highway' sign">
+          </div>
+          <div class="story-card__body">
+            <div class="story-card__source">Los Angeles Magazine</div>
+            <h3 class="story-card__headline">Waze Hijacked L.A. in the Name of Convenience. Can Anyone Put the Genie Back in the Bottle?</h3>
+            <p class="story-card__deck">Traffic apps turned the city's neighborhoods into "shortcuts." Now furious residents are attempting to take them back, street by street.</p>
+            <p class="story-card__description">Los Angeles residents found their quiet hillside streets overwhelmed with through-traffic as Waze routed drivers through residential neighborhoods. Residents fought back — reporting fake accidents, petitioning for speed bumps and one-way conversions. This is one of the clearest examples of how the algorithmic layer ends up reshaping the physical layers.</p>
+            <a href="https://lamag.com/urbandevelopment/waze-los-angeles-neighborhoods/" target="_blank" rel="noopener" class="story-card__link">
+              Read full article
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Q3 after stories -->
+  <section class="prose-section">
+    <div class="container--narrow">
+      <div class="question-card" id="q3">
+        <div class="question-card__label">Reflection Question 3</div>
+        <p class="question-card__text">What is the conversation that we have with the algorithm? What are the consequences of that conversation?</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PHASE SHIFT: When the Algorithm Hits the Ground
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section prose-section--wash">
+    <div class="container--narrow">
+      <div class="section-label">The Threshold</div>
+      <p class="lead">
+        These stories reveal a conversation we may not realize we're having.
+      </p>
+      <p>
+        Every time we follow a recommended route, we generate data that reinforces the algorithm's model. Compliance becomes confirmation. The map learns from our behavior and adjusts.
+      </p>
+      <p>
+        But in some cases, the feedback loop does not stop at the screen.
+      </p>
+      <p>
+        When navigation algorithms reroute thousands of cars through residential streets, neighbors respond not by changing their phones but by changing the landscape itself. Speed bumps are installed. Streets are narrowed. Signs appear. One-way conversions are proposed. In some cases, residents attempt to pass new local legislation.
+      </p>
+      <p>
+        At this point, the algorithmic layer has crossed a threshold. A digital recommendation has triggered physical infrastructure changes, political action, and new rules of movement.
+      </p>
+      <p>
+        These interventions are material attempts to push back, slow down, or confuse a system optimized for efficiency rather than livability. The neighborhood becomes an interface. The street becomes a site of negotiation.
+      </p>
+      <p>
+        The algorithmic layer does not simply sit on top of the physical world. It reshapes it and is reshaped in return.
+      </p>
+    </div>
+  </section>
+
+  <!-- Q4 as conclusion -->
+  <section class="prose-section">
+    <div class="container--narrow">
+      <div class="question-card" id="q4">
+        <div class="question-card__label">Reflection Question 4</div>
+        <p class="question-card__text">
+          How can we reveal and describe the ways algorithms already shape our landscapes? And how might this understanding allow us to design, or resist, the futures they produce?
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CONTACT CTA
+  ═══════════════════════════════════════════ -->
+  <section class="prose-section" style="text-align: center;">
+    <div class="container--narrow">
+      <p>Want to talk about this? Email me at <a href="mailto:kimberly@blacutt.com" style="color: var(--blue); border-bottom: 1px solid var(--blue-pale);">kimberly@blacutt.com</a></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <div class="footer-name">Kimberly Blacutt</div>
+          <p class="footer-desc">Designer exploring the intersection of landscape architecture, computational systems, and human experience.</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://kimberlyjuneblacutt.com" target="_blank" rel="noopener">Portfolio</a>
+          <a href="https://www.youtube.com/watch?v=ArShValZMHY" target="_blank" rel="noopener">YouTube</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ── Navigation scroll effect ──
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ── Scrollytelling ──
+    const mobileQuery = window.matchMedia('(max-width: 900px)');
+
+    function initScrolly(containerId, graphicId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const steps = container.querySelectorAll('.step');
+      const graphic = document.getElementById(graphicId);
+      const states = graphic.querySelectorAll('.graphic-state');
+
+      steps.forEach((step, i) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top center',
+          end: 'bottom center',
+          onEnter: () => {
+            activateState(states, i);
+            activateStep(steps, i);
+          },
+          onEnterBack: () => {
+            activateState(states, i);
+            activateStep(steps, i);
+          },
+        });
+      });
+    }
+
+    function activateState(states, index) {
+      states.forEach((state, i) => {
+        state.classList.toggle('active', i === index);
+      });
+    }
+
+    function activateStep(steps, index) {
+      // Skip fading on mobile
+      if (mobileQuery.matches) return;
+      steps.forEach((step, i) => {
+        const content = step.querySelector('.step__content');
+        gsap.to(content, {
+          opacity: i === index ? 1 : 0.15,
+          duration: 0.4,
+          ease: 'power2.out',
+        });
+      });
+    }
+
+    initScrolly('scrolly-layers', 'graphic-layers');
+    initScrolly('scrolly-missing', 'graphic-missing');
+    initScrolly('scrolly-examples', 'graphic-examples');
+    initScrolly('scrolly-dataset', 'graphic-dataset');
+
+    // ── Fade-in on scroll ──
+    gsap.utils.toArray('.prose-section, .dataset-section, .stories-section, .watch-section').forEach(section => {
+      gsap.from(section.querySelectorAll('.section-label, h2, .lead, p, .question-card, .watch-hero'), {
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 85%',
+          once: true,
+        },
+        y: 30,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power2.out',
+      });
+    });
+
+    // ── Story cards ──
+    gsap.utils.toArray('.story-card').forEach(card => {
+      gsap.from(card, {
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          once: true,
+        },
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power2.out',
+      });
+    });
+
+  </script>
+
+</body>
+</html>
